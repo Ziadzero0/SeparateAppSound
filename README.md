@@ -20,8 +20,11 @@
 - **Standard & Phone First Modes:** Use **Standard** mode or switch to **Phone First** so side volume buttons control the phone speaker while only selected apps route to external audio.
 - **Keep Alerts & Ringtone on Phone:** Route notifications, ringtones, and alarms to your phone speaker instead of the external speaker.
 - **Independent Volume Control:** Adjust separated app volume and phone speaker volume independently from the notification bar (`-10%` / `+10%`), main screen, or Quick Audio Switcher.
-- **Active Microphone Selection:** Choose between **Auto** and detected physical microphones (such as **Phone Mic (Back)**, **Phone Mic (Bottom)**, wired, or USB mics) directly from the app or quick panel.
 - **Quick Audio Switcher & Live Notifications:** Switch apps, toggle routing, and adjust live volumes from a floating panel, with **Auto**, **HyperOS Dynamic Island**, **Live**, and **Standard** notification styles.
+
+### Beta / Experimental
+
+- **Active Microphone Selection (Beta):** Choose between **Auto** and detected physical microphones (such as **Phone Mic (Back)**, **Phone Mic (Bottom)**, wired, or USB mics) directly from the app or quick panel. **Note:** This feature is currently in beta and does not work reliably across all apps — many games and VoIP apps override system mic preferences (especially when Bluetooth SCO activates).
 
 ## Demo
 

@@ -138,7 +138,7 @@ jobs:
               echo "## Separate App Sound v${VER}"
             fi
             echo ""
-            echo "Route selected apps to Bluetooth, wired headphones, or USB audio while keeping other apps on the phone speaker (with Standard / Phone First routing, Active Mic selection, independent volume control, Quick Panel, and HyperOS Island / Live Update controls)."
+            echo "Route selected apps to Bluetooth, wired headphones, or USB audio while keeping other apps on the phone speaker (with Standard / Phone First routing, independent volume control, Quick Panel, HyperOS Island / Live Update controls, and experimental Active Mic selection in Beta)."
             echo ""
             if [ -n "$PREV_TAG" ]; then
               echo "### Changes"
