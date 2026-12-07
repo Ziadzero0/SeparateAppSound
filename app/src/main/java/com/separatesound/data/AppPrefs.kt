@@ -2,6 +2,7 @@ package com.separatesound.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.separatesound.update.UpdateChannel
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -223,6 +224,31 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_NOTIF_USE_OWN_ICON, false)
         set(value) = prefs.edit().putBoolean(KEY_NOTIF_USE_OWN_ICON, value).apply()
 
+    var updateChannel: UpdateChannel
+        get() {
+            val raw = prefs.getString(KEY_UPDATE_CHANNEL, UpdateChannel.STABLE.name)
+            return UpdateChannel.entries.firstOrNull { it.name == raw } ?: UpdateChannel.STABLE
+        }
+        set(value) = prefs.edit().putString(KEY_UPDATE_CHANNEL, value.name).apply()
+
+    var autoCheckUpdates: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_CHECK_UPDATES, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_CHECK_UPDATES, value).apply()
+
+    var lastUpdateCheckMs: Long
+        get() = prefs.getLong(KEY_LAST_UPDATE_CHECK_MS, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_CHECK_MS, value).apply()
+
+    var dismissedUpdateTag: String?
+        get() = prefs.getString(KEY_DISMISSED_UPDATE_TAG, null)?.takeIf { it.isNotBlank() }
+        set(value) {
+            if (value.isNullOrBlank()) {
+                prefs.edit().remove(KEY_DISMISSED_UPDATE_TAG).apply()
+            } else {
+                prefs.edit().putString(KEY_DISMISSED_UPDATE_TAG, value.trim()).apply()
+            }
+        }
+
     private companion object {
         const val PREFS_NAME = "separate_sound_prefs"
         const val KEY_ENABLED = "enabled"
@@ -242,6 +268,10 @@ class AppPrefs(context: Context) {
         const val KEY_MIC_SCOPE = "mic_scope"
         const val KEY_SEPARATE_VOLUME = "separate_volume_enabled"
         const val KEY_NOTIF_USE_OWN_ICON = "notif_use_own_icon"
+        const val KEY_UPDATE_CHANNEL = "update_channel"
+        const val KEY_AUTO_CHECK_UPDATES = "auto_check_updates"
+        const val KEY_LAST_UPDATE_CHECK_MS = "last_update_check_ms"
+        const val KEY_DISMISSED_UPDATE_TAG = "dismissed_update_tag"
         const val MAX_RECENT_PACKAGES = 8
     }
 }

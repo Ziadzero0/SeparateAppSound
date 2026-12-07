@@ -48,13 +48,23 @@ import com.separatesound.R
 import com.separatesound.data.PrivilegeStatus
 import com.separatesound.data.ServiceStatus
 import com.separatesound.data.ThemeMode
+import com.separatesound.update.UpdateChannel
+import com.separatesound.update.UpdateState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HelpAboutDialog(
     status: ServiceStatus,
+    updateChannel: UpdateChannel,
+    autoCheckUpdates: Boolean,
+    updateState: UpdateState,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
+    onSelectUpdateChannel: (UpdateChannel) -> Unit,
+    onToggleAutoCheckUpdates: (Boolean) -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
+    onOpenReleasePage: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     Dialog(
@@ -104,6 +114,16 @@ fun HelpAboutDialog(
                         dynamicColor = status.dynamicColor,
                         onSelectThemeMode = onSelectThemeMode,
                         onToggleDynamicColor = onToggleDynamicColor
+                    )
+                    UpdatesCard(
+                        updateChannel = updateChannel,
+                        autoCheckUpdates = autoCheckUpdates,
+                        updateState = updateState,
+                        onSelectChannel = onSelectUpdateChannel,
+                        onToggleAutoCheck = onToggleAutoCheckUpdates,
+                        onCheckNow = onCheckForUpdates,
+                        onOpenUpdateDialog = onOpenUpdateDialog,
+                        onOpenGitHub = onOpenReleasePage
                     )
                     AboutAppCard(status = status)
                     Spacer(modifier = Modifier.height(12.dp))

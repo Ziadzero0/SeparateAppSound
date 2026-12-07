@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.separatesound.BuildConfig
 import com.separatesound.data.AppEntry
 import com.separatesound.data.AppPrefs
 import com.separatesound.data.AppRepository
@@ -34,6 +35,8 @@ import com.separatesound.root.PrivilegeChecker
 import com.separatesound.service.BluetoothAudioMonitor
 import com.separatesound.service.NotificationCapabilitiesHelper
 import com.separatesound.service.SeparateSoundService
+import com.separatesound.update.AppUpdateManager
+import com.separatesound.update.UpdateChannel
 import rikka.shizuku.Shizuku
 import java.util.concurrent.Executors
 
@@ -41,11 +44,15 @@ class MainActivity : ComponentActivity() {
     private lateinit var prefs: AppPrefs
     private lateinit var repository: AppRepository
     private lateinit var audioManager: AudioManager
+    private lateinit var updateManager: AppUpdateManager
 
     private val bgExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var idleMonitor: BluetoothAudioMonitor? = null
     private var installedApps by mutableStateOf<List<AppEntry>>(emptyList())
+    private var updateChannel by mutableStateOf(UpdateChannel.STABLE)
+    private var autoCheckUpdates by mutableStateOf(true)
+    private var dismissedUpdateTag by mutableStateOf<String?>(null)
 
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> }
@@ -77,6 +84,11 @@ class MainActivity : ComponentActivity() {
         prefs = AppPrefs(this)
         repository = AppRepository(this)
         audioManager = getSystemService(AudioManager::class.java)
+        updateManager = AppUpdateManager(prefs)
+        updateChannel = prefs.updateChannel
+        autoCheckUpdates = prefs.autoCheckUpdates
+        dismissedUpdateTag = prefs.dismissedUpdateTag
+        updateManager.checkForUpdates(BuildConfig.VERSION_NAME, manual = false)
 
         Shizuku.addBinderReceivedListenerSticky(shizukuBinderListener)
         Shizuku.addBinderDeadListener(shizukuBinderDeadListener)
@@ -94,6 +106,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val status by SeparateSoundService.status.collectAsState()
             val packagesRev by SeparateSoundService.packagesRevision.collectAsState()
+            val updateState by updateManager.state.collectAsState()
             val isDark = resolveIsDarkTheme(status.themeMode)
 
             LaunchedEffect(isDark) {
@@ -143,7 +156,19 @@ class MainActivity : ComponentActivity() {
                     onToggleSeparateVolume = ::onToggleSeparateVolume,
                     onChangeSpeakerVolume = { pct -> SeparateSoundService.setDeviceVolume(this, true, pct) },
                     onChangeExternalVolume = { pct -> SeparateSoundService.setDeviceVolume(this, false, pct) },
-                    onPrivilegePillClick = ::onPrivilegePillClick
+                    onPrivilegePillClick = ::onPrivilegePillClick,
+                    updateState = updateState,
+                    updateChannel = updateChannel,
+                    autoCheckUpdates = autoCheckUpdates,
+                    dismissedUpdateTag = dismissedUpdateTag,
+                    onSelectUpdateChannel = ::onSelectUpdateChannel,
+                    onToggleAutoCheckUpdates = ::onToggleAutoCheckUpdates,
+                    onCheckForUpdates = { updateManager.checkForUpdates(BuildConfig.VERSION_NAME, manual = true) },
+                    onSkipUpdate = { tag ->
+                        dismissedUpdateTag = tag
+                        updateManager.skipVersion(tag)
+                    },
+                    onOpenReleasePage = { url -> updateManager.openReleasePage(this, url) }
                 )
             }
         }
@@ -173,6 +198,7 @@ class MainActivity : ComponentActivity() {
         Shizuku.removeBinderDeadListener(shizukuBinderDeadListener)
         Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
         bgExecutor.shutdown()
+        updateManager.shutdown()
         super.onDestroy()
     }
 
@@ -276,6 +302,17 @@ class MainActivity : ComponentActivity() {
         if (enabled) {
             SeparateSoundService.refreshVolumes(this)
         }
+    }
+
+    private fun onSelectUpdateChannel(channel: UpdateChannel) {
+        updateChannel = channel
+        prefs.updateChannel = channel
+        updateManager.checkForUpdates(BuildConfig.VERSION_NAME, manual = true)
+    }
+
+    private fun onToggleAutoCheckUpdates(enabled: Boolean) {
+        autoCheckUpdates = enabled
+        prefs.autoCheckUpdates = enabled
     }
 
     private fun onPrivilegePillClick() {

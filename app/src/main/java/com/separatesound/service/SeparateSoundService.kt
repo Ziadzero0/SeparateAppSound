@@ -24,6 +24,8 @@ import com.separatesound.data.AppRepository
 import com.separatesound.data.DeviceVolumeInfo
 import com.separatesound.data.ExternalDeviceSummary
 import com.separatesound.data.ExternalOutputMode
+import com.separatesound.data.ExternalSinkKind
+import com.separatesound.data.MicDeviceInfo
 import com.separatesound.data.MicScope
 import com.separatesound.data.NotificationDisplayMode
 import com.separatesound.data.PrivilegeMode
@@ -289,7 +291,7 @@ class SeparateSoundService : Service() {
         val selectedApps = repository.resolveApps(selectedPkgs)
         val primaryApp = selectedApps.firstOrNull()
         val snapshot = BluetoothAudioMonitor.scanOutputs(audioManager, outputMode)
-        val availableMics = BluetoothAudioMonitor.scanInputMics(audioManager)
+        val availableMics = scanAvailableMicsPreservingSuppressed(audioManager, selectedMicKey)
         val resolvedMic = selectedMicKey?.let { key -> availableMics.firstOrNull { it.key == key } }
 
         currentExternalDevice = snapshot.activeTargets.firstOrNull()
@@ -900,6 +902,56 @@ class SeparateSoundService : Service() {
         @Volatile
         private var cachedAudioSessions: List<DaemonProtocol.QuickSessionDto> = emptyList()
 
+        @Volatile
+        private var cachedBluetoothMics: List<MicDeviceInfo> = emptyList()
+
+        private fun scanAvailableMicsPreservingSuppressed(
+            audioManager: AudioManager,
+            selectedMicKey: String?
+        ): List<MicDeviceInfo> {
+            val scanned = BluetoothAudioMonitor.scanInputMics(audioManager)
+            val allSinks = BluetoothAudioMonitor.scanAllExternalSinks(audioManager)
+            val isNonBtLock = !selectedMicKey.isNullOrBlank() &&
+                !selectedMicKey.startsWith("${AudioDeviceInfo.TYPE_BLUETOOTH_SCO}|") &&
+                !selectedMicKey.startsWith("${AudioDeviceInfo.TYPE_BLE_HEADSET}|")
+            val switchingToCachedBt = !selectedMicKey.isNullOrBlank() &&
+                cachedBluetoothMics.any { it.key == selectedMicKey }
+            val preserveCache = isNonBtLock || switchingToCachedBt || _status.value.micActive
+            val (merged, updatedCache) = mergeAvailableMics(
+                scannedMics = scanned,
+                allSinks = allSinks,
+                cachedBtMics = cachedBluetoothMics,
+                isMicLockActive = preserveCache
+            )
+            cachedBluetoothMics = updatedCache
+            return merged
+        }
+
+        internal fun mergeAvailableMics(
+            scannedMics: List<MicDeviceInfo>,
+            allSinks: List<ExternalDeviceSummary>,
+            cachedBtMics: List<MicDeviceInfo>,
+            isMicLockActive: Boolean
+        ): Pair<List<MicDeviceInfo>, List<MicDeviceInfo>> {
+            val hasBtSink = allSinks.any { it.kind == ExternalSinkKind.BLUETOOTH }
+            val liveBtMics = scannedMics.filter { it.deviceType == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+            val updatedCache = when {
+                !hasBtSink -> emptyList()
+                liveBtMics.isNotEmpty() -> liveBtMics
+                isMicLockActive -> cachedBtMics
+                else -> emptyList()
+            }
+            val merged = ArrayList<MicDeviceInfo>(scannedMics.size + updatedCache.size).apply {
+                addAll(scannedMics)
+                val seen = scannedMics.map { it.key }.toHashSet()
+                for (btMic in updatedCache) {
+                    if (seen.add(btMic.key)) add(btMic)
+                }
+                sortWith(compareByDescending<MicDeviceInfo> { it.isBuiltIn }.thenBy { it.name.lowercase() })
+            }
+            return merged to updatedCache
+        }
+
         private val _status = MutableStateFlow(ServiceStatus())
         val status: StateFlow<ServiceStatus> = _status.asStateFlow()
 
@@ -941,9 +993,9 @@ class SeparateSoundService : Service() {
             val mode = prefs.externalOutputMode
             val routingDirection = prefs.routingDirection
             val routeAlertsToPhone = prefs.routeAlertsToPhone
-            val snapshot = BluetoothAudioMonitor.scanOutputs(audioManager, mode)
-            val availableMics = BluetoothAudioMonitor.scanInputMics(audioManager)
             val selectedMicKey = prefs.selectedMicKey
+            val snapshot = BluetoothAudioMonitor.scanOutputs(audioManager, mode)
+            val availableMics = scanAvailableMicsPreservingSuppressed(audioManager, selectedMicKey)
             val micConnected = !selectedMicKey.isNullOrBlank() && availableMics.any { it.key == selectedMicKey }
             val micScope = prefs.micScope
             val selectedPkgs = prefs.selectedPackages

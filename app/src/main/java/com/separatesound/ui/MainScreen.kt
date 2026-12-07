@@ -35,6 +35,8 @@ import com.separatesound.data.RoutingDirection
 import com.separatesound.data.ServiceStatus
 import com.separatesound.data.ThemeMode
 import com.separatesound.data.VolumeControlTarget
+import com.separatesound.update.UpdateChannel
+import com.separatesound.update.UpdateState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,10 +62,20 @@ fun MainScreen(
     onToggleSeparateVolume: (Boolean) -> Unit,
     onChangeSpeakerVolume: (Int) -> Unit,
     onChangeExternalVolume: (Int) -> Unit,
-    onPrivilegePillClick: () -> Unit
+    onPrivilegePillClick: () -> Unit,
+    updateState: UpdateState,
+    updateChannel: UpdateChannel,
+    autoCheckUpdates: Boolean,
+    dismissedUpdateTag: String?,
+    onSelectUpdateChannel: (UpdateChannel) -> Unit,
+    onToggleAutoCheckUpdates: (Boolean) -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onSkipUpdate: (String) -> Unit,
+    onOpenReleasePage: (String) -> Unit
 ) {
     var showAppPicker by remember { mutableStateOf(false) }
     var showHelpAbout by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -97,6 +109,14 @@ fun MainScreen(
                 status = status,
                 onToggleEnabled = onToggleEnabled,
                 onPrivilegePillClick = onPrivilegePillClick
+            )
+
+            UpdateBannerCard(
+                updateState = updateState,
+                dismissedTag = dismissedUpdateTag,
+                onOpenDialog = { showUpdateDialog = true },
+                onOpenGitHub = onOpenReleasePage,
+                onSkip = onSkipUpdate
             )
 
             if (!status.lastError.isNullOrBlank()) {
@@ -147,9 +167,26 @@ fun MainScreen(
     if (showHelpAbout) {
         HelpAboutDialog(
             status = status,
+            updateChannel = updateChannel,
+            autoCheckUpdates = autoCheckUpdates,
+            updateState = updateState,
             onSelectThemeMode = onSelectThemeMode,
             onToggleDynamicColor = onToggleDynamicColor,
+            onSelectUpdateChannel = onSelectUpdateChannel,
+            onToggleAutoCheckUpdates = onToggleAutoCheckUpdates,
+            onCheckForUpdates = onCheckForUpdates,
+            onOpenUpdateDialog = { showUpdateDialog = true },
+            onOpenReleasePage = onOpenReleasePage,
             onDismiss = { showHelpAbout = false }
+        )
+    }
+
+    if (showUpdateDialog) {
+        UpdateDialog(
+            updateState = updateState,
+            onOpenGitHub = onOpenReleasePage,
+            onSkip = onSkipUpdate,
+            onDismiss = { showUpdateDialog = false }
         )
     }
 }

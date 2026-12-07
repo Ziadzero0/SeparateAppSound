@@ -45,10 +45,35 @@ class AudioPolicyController(private val context: Context) {
     private var modeListenerRegistered = false
 
     var onRoutingStateChanged: ((speakerName: String) -> Unit)? = null
+    var isBtScoSuppressedProvider: () -> Boolean = { false }
 
     private val modeListener = AudioManager.OnModeChangedListener { mode ->
-        if (!wantActive) return@OnModeChangedListener
-        if (mode != AudioManager.MODE_NORMAL) {
+        updateForAudioMode(mode)
+    }
+
+    val isActive: Boolean
+        get() = activePolicy != null
+
+    val separatedUids: IntArray
+        get() = if (activeDirection == RoutingDirection.PHONE_DEFAULT) activeTargetUids else currentSeedUids
+
+    val isPausedForCall: Boolean
+        get() = wantActive && shouldPauseForAudioMode(audioManager.mode, isBtScoSuppressedProvider())
+
+    val excludedUids: IntArray
+        get() = currentSeedUids.copyOf()
+
+    val direction: RoutingDirection
+        get() = currentDirection
+
+    fun reevaluateAudioMode() {
+        updateForAudioMode(audioManager.mode)
+    }
+
+    private fun updateForAudioMode(mode: Int) {
+        if (!wantActive) return
+        val shouldPause = shouldPauseForAudioMode(mode, isBtScoSuppressedProvider())
+        if (shouldPause) {
             if (activePolicy != null || strategyController.isApplied) {
                 unregisterActivePolicy()
                 val name = findBuiltinSpeaker()?.let(::deviceDisplayName) ?: "Built-in Speaker"
@@ -59,21 +84,6 @@ class AudioPolicyController(private val context: Context) {
                 .onSuccess { speakerName -> onRoutingStateChanged?.invoke(speakerName) }
         }
     }
-
-    val isActive: Boolean
-        get() = activePolicy != null
-
-    val separatedUids: IntArray
-        get() = if (activeDirection == RoutingDirection.PHONE_DEFAULT) activeTargetUids else currentSeedUids
-
-    val isPausedForCall: Boolean
-        get() = wantActive && audioManager.mode != AudioManager.MODE_NORMAL
-
-    val excludedUids: IntArray
-        get() = currentSeedUids.copyOf()
-
-    val direction: RoutingDirection
-        get() = currentDirection
 
     fun startOrUpdate(
         uids: IntArray,
@@ -94,7 +104,7 @@ class AudioPolicyController(private val context: Context) {
             ?: error("Built-in speaker output device not found")
         val speakerName = deviceDisplayName(speaker)
 
-        if (audioManager.mode != AudioManager.MODE_NORMAL) {
+        if (shouldPauseForAudioMode(audioManager.mode, isBtScoSuppressedProvider())) {
             unregisterActivePolicy()
             return speakerName
         }
@@ -314,6 +324,12 @@ class AudioPolicyController(private val context: Context) {
             AudioDeviceInfo.TYPE_LINE_ANALOG,
             AudioDeviceInfo.TYPE_LINE_DIGITAL
         )
+
+        internal fun shouldPauseForAudioMode(mode: Int, btScoSuppressed: Boolean): Boolean {
+            if (mode == AudioManager.MODE_NORMAL) return false
+            if (mode == AudioManager.MODE_IN_COMMUNICATION && btScoSuppressed) return false
+            return true
+        }
 
         fun resolvePreferredMixSampleRate(sampleRates: IntArray?): Int {
             if (sampleRates == null || sampleRates.isEmpty()) return 48_000

@@ -25,6 +25,8 @@ class DaemonCommandEngine(
     private val quickCollector = QuickStateCollector(context)
 
     init {
+        policyController.isBtScoSuppressedProvider = { micController.isSuppressingBluetoothSco }
+        micController.onSuppressionStateChanged = { policyController.reevaluateAudioMode() }
         policyController.onRoutingStateChanged = { speakerName ->
             syncAppVolumeTargets()
             emit(
@@ -229,6 +231,7 @@ class DaemonCommandEngine(
             policyController.stop()
             focusController.restore()
             appVolumeController.restoreAll()
+            micController.onSuppressionStateChanged = null
             micController.restore()
         }
     }

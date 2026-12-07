@@ -21,10 +21,11 @@
 - **Keep Alerts & Ringtone on Phone:** Route notifications, ringtones, and alarms to your phone speaker instead of the external speaker.
 - **Independent Volume Control:** Adjust separated app volume and phone speaker volume independently from the notification bar (`-10%` / `+10%`), main screen, or Quick Audio Switcher.
 - **Quick Audio Switcher & Live Notifications:** Switch apps, toggle routing, and adjust live volumes from a floating panel, with **Auto**, **HyperOS Dynamic Island**, **Live**, and **Standard** notification styles.
+- **Update Alerts:** Optional automatic or manual update checks against GitHub Releases (Stable & Beta channels) with direct links to download or skip.
 
 ### Beta / Experimental
 
-- **Active Microphone Selection (Beta):** Choose between **Auto** and detected physical microphones (such as **Phone Mic (Back)**, **Phone Mic (Bottom)**, wired, or USB mics) directly from the app or quick panel. **Note:** This feature is currently in beta and does not work reliably across all apps — many games and VoIP apps override system mic preferences (especially when Bluetooth SCO activates).
+- **Active Microphone Selection (Beta):** Choose between **Auto** and detected physical microphones (such as **Phone Mic (Back)**, **Phone Mic (Bottom)**, wired, or USB mics) directly from the app or quick panel. Selecting a phone or wired mic now actively suppresses Bluetooth headset SCO mic while keeping Bluetooth A2DP stereo output active (still in beta while testing across devices and games).
 
 ## Demo
 

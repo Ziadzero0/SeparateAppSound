@@ -130,7 +130,7 @@ jobs:
         shell: bash
         run: |
           VER="${{ steps.meta.outputs.version_name }}"
-          PREV_TAG=$(git tag --sort=-v:refname | grep -v "^v${VER}\$" | head -n1 || true)
+          PREV_TAG=$(git -c versionsort.suffix=- tag --sort=-v:refname | grep -v "^v${VER}\$" | head -n1 || true)
           {
             if [[ "$VER" == *-* ]]; then
               echo "## Separate App Sound v${VER} (Beta)"

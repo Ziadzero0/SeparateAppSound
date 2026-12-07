@@ -24,8 +24,8 @@ android {
         applicationId = "com.separatesound"
         minSdk = 31
         targetSdk = 36
-        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(100099)
-        versionName = providers.gradleProperty("versionName").getOrElse("1.0.0")
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(100199)
+        versionName = providers.gradleProperty("versionName").getOrElse("1.0.1")
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")

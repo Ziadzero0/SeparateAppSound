@@ -92,13 +92,13 @@
     <string name="option_active_mic_title">Active Microphone</string>
     <string name="mic_auto">Auto</string>
     <string name="mic_auto_desc">System default microphone selection.</string>
-    <string name="mic_active_desc">Preferred mic set (%1$s). Apps specifying their own mic keep priority.</string>
+    <string name="mic_active_desc">Active mic: %1$s. Suppresses Bluetooth headset mic when a phone or wired mic is selected.</string>
     <string name="mic_disconnected_desc">Selected microphone is disconnected; falling back to system default until it reconnects.</string>
     <string name="mic_scope_title">Mic Scope</string>
     <string name="mic_scope_all">Calls &amp; Recording</string>
     <string name="mic_scope_media_only">Recording Only</string>
-    <string name="mic_scope_all_desc">Preferred mic applies to recordings, camera, voice notes, and calls/VoIP.</string>
-    <string name="mic_scope_media_only_desc">Preferred mic applies to recordings and camera only; calls stay untouched.</string>
+    <string name="mic_scope_all_desc">Applies to recordings, games, voice notes, and calls/VoIP (keeps Bluetooth mic disabled during calls).</string>
+    <string name="mic_scope_media_only_desc">Applies to recordings, camera, and voice notes; restores Bluetooth headset automatically during calls.</string>
     <string name="option_privilege_title">Privilege Backend</string>
     <string name="priv_auto">Auto</string>
     <string name="priv_root">Root</string>
@@ -186,5 +186,28 @@
 
     <string name="about_section_title">About</string>
     <string name="about_version_format">Version %1$s (%2$d)</string>
-    <string name="about_summary">Routes a selected app to external audio devices while keeping other sounds on your phone speaker.</string>
+    <string name="about_summary">Routes selected apps to external audio devices while keeping other sounds on your phone speaker.</string>
+
+    <!-- Updates -->
+    <string name="update_card_title">App Updates</string>
+    <string name="update_channel_title">Update Channel</string>
+    <string name="update_channel_stable">Stable</string>
+    <string name="update_channel_beta">Beta</string>
+    <string name="update_channel_stable_desc">Receives verified stable releases only.</string>
+    <string name="update_channel_beta_desc">Includes pre-release beta builds alongside stable updates.</string>
+    <string name="update_auto_check_title">Auto-check for updates</string>
+    <string name="update_auto_check_desc">Silently checks GitHub Releases when opening the app</string>
+    <string name="update_btn_check">Check for Updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_available_title">Update Available: %1$s</string>
+    <string name="update_available_banner_sub">Tap to see what\'s new or open on GitHub</string>
+    <string name="update_btn_skip">Skip</string>
+    <string name="update_btn_open_github">Open on GitHub</string>
+    <string name="update_btn_github">GitHub</string>
+    <string name="update_error_prefix">Update error: %1$s</string>
+    <string name="update_dialog_notes_title">What\'s New</string>
+    <string name="update_dialog_no_notes">No release notes provided.</string>
+    <string name="update_badge_beta">Beta</string>
+    <string name="update_badge_stable">Stable</string>
 </resources>
